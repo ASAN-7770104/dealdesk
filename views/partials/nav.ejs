@@ -1,0 +1,26 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="/" class="logo"><span class="logo-mark" aria-hidden="true"></span>DealDesk</a>
+    <% if (currentUser) { %>
+      <nav class="nav">
+        <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">Dashboard</a>
+        <a href="/deals/board" class="<%= currentPath.startsWith('/deals') ? 'active' : '' %>">Deals</a>
+        <a href="/clients" class="<%= currentPath.startsWith('/clients') ? 'active' : '' %>">Clients</a>
+        <a href="/activities" class="<%= currentPath.startsWith('/activities') ? 'active' : '' %>">Activities</a>
+      </nav>
+      <a class="btn btn-create" href="/deals/new">Create</a>
+      <div class="user-box">
+        <span class="avatar avatar-<%= currentUser.role %>" title="<%= currentUser.name %> (<%= currentUser.role %>)"><%= initials(currentUser.name) %></span>
+        <%# Logout is a POST form: a GET link could be triggered by another site's <img> tag %>
+        <form method="POST" action="/logout">
+          <button type="submit" class="link-button">Log out</button>
+        </form>
+      </div>
+    <% } else { %>
+      <nav class="nav nav-guest">
+        <a href="/login" class="<%= currentPath === '/login' ? 'active' : '' %>">Log in</a>
+        <a href="/register" class="<%= currentPath === '/register' ? 'active' : '' %>">Register</a>
+      </nav>
+    <% } %>
+  </div>
+</header>
