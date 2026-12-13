@@ -1,0 +1,21 @@
+<%- include("../partials/header") %>
+
+<h1>Dashboard</h1>
+<p class="muted">Hello, <%= currentUser.name %>. Your clients, deals and follow-ups at a glance.</p>
+
+<section class="stats">
+  <a class="stat" href="/clients">
+    <span class="stat-value"><%= clientCount %></span>
+    <span class="stat-label">Clients</span>
+  </a>
+  <a class="stat" href="/deals">
+    <span class="stat-value"><%= dealCount %></span>
+    <span class="stat-label">Deals</span>
+  </a>
+  <a class="stat" href="/activities?status=open">
+    <span class="stat-value"><%= openActivities %></span>
+    <span class="stat-label">Open activities</span>
+  </a>
+</section>
+
+<%- include("../partials/footer") %>
