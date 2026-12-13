@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== "undefined" ? title + " · DealDesk" : "DealDesk" %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<%# The board page uses the full window width and a coloured background %>
+<% const isWide = typeof wide !== "undefined" && wide; %>
+<body class="<%= isWide ? 'page-board' : '' %>">
+  <%- include("nav") %>
+  <main class="<%= isWide ? 'board-main' : 'container' %>">

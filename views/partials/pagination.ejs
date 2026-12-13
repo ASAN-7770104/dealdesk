@@ -1,0 +1,18 @@
+<%# Expects: page, totalPages, pageUrl(pageNumber) %>
+<% if (totalPages > 1) { %>
+  <nav class="pagination" aria-label="Pages">
+    <% if (page > 1) { %>
+      <a href="<%= pageUrl(page - 1) %>">&larr; Prev</a>
+    <% } %>
+    <% for (let p = 1; p <= totalPages; p++) { %>
+      <% if (p === page) { %>
+        <span class="current"><%= p %></span>
+      <% } else { %>
+        <a href="<%= pageUrl(p) %>"><%= p %></a>
+      <% } %>
+    <% } %>
+    <% if (page < totalPages) { %>
+      <a href="<%= pageUrl(page + 1) %>">Next &rarr;</a>
+    <% } %>
+  </nav>
+<% } %>
