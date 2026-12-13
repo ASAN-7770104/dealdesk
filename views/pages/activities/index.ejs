@@ -1,0 +1,47 @@
+<%- include("../../partials/header") %>
+
+<div class="page-head">
+  <div>
+    <h1>Activities</h1>
+    <p class="muted">Calls, meetings, emails and tasks for your deals · <%= total %> found</p>
+  </div>
+  <a class="btn" href="/activities/new">+ New activity</a>
+</div>
+
+<% if (message) { %>
+  <div class="alert alert-success"><%= message %></div>
+<% } %>
+
+<form class="toolbar" method="GET" action="/activities">
+  <input type="search" name="q" value="<%= q %>" placeholder="Search in notes">
+  <select name="status">
+    <% Object.entries(statusOptions).forEach(([key, label]) => { %>
+      <option value="<%= key %>" <%= key === status ? "selected" : "" %>><%= label %></option>
+    <% }) %>
+  </select>
+  <select name="type">
+    <option value="">All types</option>
+    <% types.forEach((item) => { %>
+      <option value="<%= item %>" <%= item === type ? "selected" : "" %>><%= item %></option>
+    <% }) %>
+  </select>
+  <select name="sort">
+    <% Object.entries(sortOptions).forEach(([key, option]) => { %>
+      <option value="<%= key %>" <%= key === sortKey ? "selected" : "" %>><%= option.label %></option>
+    <% }) %>
+  </select>
+  <button class="btn" type="submit">Apply</button>
+  <% if (q || type || status !== "all") { %>
+    <a class="btn btn-outline" href="/activities">Reset</a>
+  <% } %>
+</form>
+
+<% if (activities.length === 0) { %>
+  <div class="card empty-small"><p>No activities match your filters.</p></div>
+<% } else { %>
+  <%- include("../../partials/activityList", { activities, returnTo, showDeal: true }) %>
+<% } %>
+
+<%- include("../../partials/pagination") %>
+
+<%- include("../../partials/footer") %>

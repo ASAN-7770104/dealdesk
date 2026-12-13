@@ -1,0 +1,44 @@
+<%- include("../../partials/header") %>
+
+<p><a href="/activities">&larr; All activities</a></p>
+
+<% const overdue = !activity.done && activity.dueDate < new Date(); %>
+<div class="page-head">
+  <div>
+    <h1><span class="badge"><%= activity.type %></span> <%= activity.done ? "Done" : (overdue ? "Overdue" : "Open") %></h1>
+  </div>
+  <div class="actions">
+    <form method="POST" action="/activities/<%= activity._id %>/toggle?_method=PATCH">
+      <input type="hidden" name="returnTo" value="<%= returnTo %>">
+      <button class="btn btn-outline" type="submit"><%= activity.done ? "Reopen" : "Mark as done" %></button>
+    </form>
+    <a class="btn btn-outline" href="/activities/<%= activity._id %>/edit">Edit</a>
+    <form method="POST" action="/activities/<%= activity._id %>?_method=DELETE" data-confirm="Delete this activity?">
+      <button class="btn btn-danger" type="submit">Delete</button>
+    </form>
+  </div>
+</div>
+
+<section class="card">
+  <dl class="details">
+    <dt>Note</dt><dd><%= activity.note || "—" %></dd>
+    <dt>Due date</dt>
+    <dd class="<%= overdue ? 'text-danger' : '' %>"><%= activity.dueDate.toLocaleDateString("en-GB") %></dd>
+    <dt>Deal</dt>
+    <dd>
+      <% if (activity.deal) { %>
+        <a href="/deals/<%= activity.deal._id %>"><%= activity.deal.title %></a>
+        <span class="badge stage-<%= activity.deal.stage %>"><%= activity.deal.stage %></span>
+      <% } else { %>—<% } %>
+    </dd>
+    <dt>Client</dt>
+    <dd>
+      <% if (activity.deal && activity.deal.client) { %>
+        <a href="/clients/<%= activity.deal.client._id %>"><%= activity.deal.client.company %></a>
+      <% } else { %>—<% } %>
+    </dd>
+    <dt>Created</dt><dd><%= activity.createdAt.toLocaleDateString("en-GB") %></dd>
+  </dl>
+</section>
+
+<%- include("../../partials/footer") %>
