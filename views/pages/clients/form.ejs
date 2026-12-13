@@ -1,0 +1,54 @@
+<%- include("../../partials/header") %>
+
+<p><a href="<%= isEdit ? `/clients/${client._id}` : "/clients" %>">&larr; Back</a></p>
+<h1><%= title %></h1>
+
+<% if (Object.keys(errors).length > 0) { %>
+  <div class="alert alert-error">Please fix the errors below.</div>
+<% } %>
+
+<%# Edit sends PUT through method-override; new sends a normal POST %>
+<form class="card form" method="POST"
+      action="<%= isEdit ? `/clients/${client._id}?_method=PUT` : "/clients" %>" novalidate>
+
+  <div class="field <%= errors.company ? "has-error" : "" %>">
+    <label for="company">Company *</label>
+    <input id="company" name="company" value="<%= client.company || "" %>" maxlength="100">
+    <% if (errors.company) { %><p class="error"><%= errors.company %></p><% } %>
+  </div>
+
+  <div class="field <%= errors.contactName ? "has-error" : "" %>">
+    <label for="contactName">Contact person *</label>
+    <input id="contactName" name="contactName" value="<%= client.contactName || "" %>" maxlength="80">
+    <% if (errors.contactName) { %><p class="error"><%= errors.contactName %></p><% } %>
+  </div>
+
+  <div class="field <%= errors.email ? "has-error" : "" %>">
+    <label for="email">Email *</label>
+    <input id="email" name="email" type="email" value="<%= client.email || "" %>">
+    <% if (errors.email) { %><p class="error"><%= errors.email %></p><% } %>
+  </div>
+
+  <div class="field <%= errors.phone ? "has-error" : "" %>">
+    <label for="phone">Phone</label>
+    <input id="phone" name="phone" value="<%= client.phone || "" %>" placeholder="+7 701 123 4567">
+    <% if (errors.phone) { %><p class="error"><%= errors.phone %></p><% } %>
+  </div>
+
+  <div class="field <%= errors.industry ? "has-error" : "" %>">
+    <label for="industry">Industry</label>
+    <select id="industry" name="industry">
+      <% industries.forEach((item) => { %>
+        <option value="<%= item %>" <%= item === client.industry ? "selected" : "" %>><%= item %></option>
+      <% }) %>
+    </select>
+    <% if (errors.industry) { %><p class="error"><%= errors.industry %></p><% } %>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn" type="submit"><%= isEdit ? "Save changes" : "Create client" %></button>
+    <a class="btn btn-outline" href="<%= isEdit ? `/clients/${client._id}` : "/clients" %>">Cancel</a>
+  </div>
+</form>
+
+<%- include("../../partials/footer") %>

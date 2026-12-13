@@ -1,0 +1,85 @@
+<%- include("../../partials/header") %>
+
+<p><a href="/clients">&larr; All clients</a></p>
+
+<div class="page-head">
+  <div>
+    <h1><%= client.company %></h1>
+    <p class="muted"><span class="badge"><%= client.industry %></span></p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-outline" href="/clients/<%= client._id %>/edit">Edit</a>
+    <%# The button is only a hint; the real check is requireRole("admin") on the route %>
+    <% if (currentUser && currentUser.role === "admin") { %>
+      <form method="POST" action="/clients/<%= client._id %>?_method=DELETE"
+            data-confirm="Delete <%= client.company %>? Its <%= deals.length %> deal(s) and their activities will be deleted too.">
+        <button class="btn btn-danger" type="submit">Delete</button>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<section class="card">
+  <dl class="details">
+    <dt>Contact person</dt><dd><%= client.contactName %></dd>
+    <dt>Email</dt><dd><a href="mailto:<%= client.email %>"><%= client.email %></a></dd>
+    <dt>Phone</dt><dd><%= client.phone || "—" %></dd>
+    <dt>Client since</dt><dd><%= client.createdAt.toLocaleDateString("en-GB") %></dd>
+  </dl>
+</section>
+
+<%# money(1234567.8) -> "1,234,568" %>
+<% const money = (value) => Math.round(value).toLocaleString("en-US"); %>
+
+<div class="page-head" style="margin-top:32px">
+  <h2 style="margin:0">Deals (<%= deals.length %>)</h2>
+  <a class="btn btn-outline" href="/deals/new?client=<%= client._id %>">+ New deal</a>
+</div>
+
+<% if (deals.length > 0) { %>
+  <% if (totals) { %>
+    <section class="stats stats-2">
+      <div class="stat">
+        <span class="stat-value"><%= money(totals.openKZT) %> ₸</span>
+        <span class="stat-label">In progress · ≈ $<%= money(totals.openUSD) %></span>
+      </div>
+      <div class="stat">
+        <span class="stat-value"><%= money(totals.wonKZT) %> ₸</span>
+        <span class="stat-label">Won · ≈ $<%= money(totals.wonUSD) %></span>
+      </div>
+    </section>
+    <p class="muted small">Converted with exchange rates from open.er-api.com, updated
+      <%= ratesUpdatedAt.toLocaleDateString("en-GB") %>.</p>
+  <% } %>
+  <% if (ratesError) { %>
+    <div class="alert alert-warning"><%= ratesError %></div>
+  <% } %>
+<% } %>
+<% if (deals.length === 0) { %>
+  <div class="card empty-small"><p>No deals with this client yet.</p></div>
+<% } else { %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Title</th><th>Stage</th><th>Amount</th><th>Close date</th></tr>
+      </thead>
+      <tbody>
+        <% deals.forEach((deal) => { %>
+          <tr>
+            <td><a href="/deals/<%= deal._id %>"><%= deal.title %></a></td>
+            <td><span class="badge stage-<%= deal.stage %>"><%= deal.stage %></span></td>
+            <td>
+              <%= deal.amount.toLocaleString("en-US") %> <%= deal.currency %>
+              <% if (deal.currency !== "KZT" && deal.amountKZT !== null) { %>
+                <span class="muted small">≈ <%= money(deal.amountKZT) %> ₸</span>
+              <% } %>
+            </td>
+            <td><%= deal.closeDate.toLocaleDateString("en-GB") %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<%- include("../../partials/footer") %>

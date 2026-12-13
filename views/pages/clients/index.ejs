@@ -1,0 +1,67 @@
+<%- include("../../partials/header") %>
+
+<div class="page-head">
+  <div>
+    <h1>Clients</h1>
+    <p class="muted"><%= total %> <%= total === 1 ? "client" : "clients" %> found</p>
+  </div>
+  <a class="btn" href="/clients/new">+ New client</a>
+</div>
+
+<% if (deleted) { %>
+  <div class="alert alert-success">Client deleted.</div>
+<% } %>
+
+<form class="toolbar" method="GET" action="/clients">
+  <input type="search" name="q" value="<%= q %>" placeholder="Search by company, contact or email">
+  <select name="industry">
+    <option value="">All industries</option>
+    <% industries.forEach((item) => { %>
+      <option value="<%= item %>" <%= item === industry ? "selected" : "" %>><%= item %></option>
+    <% }) %>
+  </select>
+  <select name="sort">
+    <% Object.entries(sortOptions).forEach(([key, option]) => { %>
+      <option value="<%= key %>" <%= key === sortKey ? "selected" : "" %>><%= option.label %></option>
+    <% }) %>
+  </select>
+  <button class="btn" type="submit">Apply</button>
+  <% if (q || industry) { %>
+    <a class="btn btn-outline" href="/clients">Reset</a>
+  <% } %>
+</form>
+
+<% if (clients.length === 0) { %>
+  <div class="card empty-small">
+    <p>No clients match your search.</p>
+  </div>
+<% } else { %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Company</th>
+          <th>Contact</th>
+          <th>Email</th>
+          <th>Industry</th>
+          <th>Added</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% clients.forEach((client) => { %>
+          <tr>
+            <td><a href="/clients/<%= client._id %>"><strong><%= client.company %></strong></a></td>
+            <td><%= client.contactName %></td>
+            <td><%= client.email %></td>
+            <td><span class="badge"><%= client.industry %></span></td>
+            <td><%= client.createdAt.toLocaleDateString("en-GB") %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<%- include("../../partials/pagination") %>
+
+<%- include("../../partials/footer") %>
