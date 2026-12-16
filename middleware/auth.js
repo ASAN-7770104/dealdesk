@@ -1,4 +1,5 @@
 import User from "../models/User.js";
+import { wantsJson } from "../utils/wantsJson.js";
 
 // Runs on every request: if the session has a userId, load that user
 // and make it available to controllers (req.user) and to every view (currentUser).
@@ -22,7 +23,7 @@ export function requireLogin(req, res, next) {
   if (req.user) return next();
   // fetch() from the board asks for JSON: answer 401 instead of a redirect,
   // otherwise fetch would follow the redirect and think the request worked
-  if (req.accepts(["html", "json"]) === "json") {
+  if (wantsJson(req)) {
     return res.status(401).json({ error: "Please log in again" });
   }
   // Only GET pages are remembered; after a POST we cannot repeat the action

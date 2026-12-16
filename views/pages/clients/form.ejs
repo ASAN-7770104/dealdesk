@@ -1,5 +1,6 @@
 <%- include("../../partials/header") %>
 
+<div class="form-page">
 <p><a href="<%= isEdit ? `/clients/${client._id}` : "/clients" %>">&larr; Back</a></p>
 <h1><%= title %></h1>
 
@@ -50,5 +51,6 @@
     <a class="btn btn-outline" href="<%= isEdit ? `/clients/${client._id}` : "/clients" %>">Cancel</a>
   </div>
 </form>
+</div>
 
 <%- include("../../partials/footer") %>

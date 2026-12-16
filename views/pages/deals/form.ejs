@@ -1,0 +1,77 @@
+<%- include("../../partials/header") %>
+
+<div class="form-page">
+<p><a href="<%= isEdit ? `/deals/${deal._id}` : "/deals/board" %>">&larr; Back</a></p>
+<h1><%= title %></h1>
+
+<% if (Object.keys(errors).length > 0) { %>
+  <div class="alert alert-error">Please fix the errors below.</div>
+<% } %>
+
+<% if (clients.length === 0) { %>
+  <div class="alert alert-warning">A deal needs a client. <a href="/clients/new">Add the first client</a>.</div>
+<% } %>
+
+<%# Edit sends PUT through method-override; new sends a normal POST %>
+<form class="card form" method="POST"
+      action="<%= isEdit ? `/deals/${deal._id}?_method=PUT` : "/deals" %>" novalidate>
+
+  <div class="field <%= errors.title ? "has-error" : "" %>">
+    <label for="title">Title *</label>
+    <input id="title" name="title" value="<%= deal.title || "" %>" maxlength="120">
+    <% if (errors.title) { %><p class="error"><%= errors.title %></p><% } %>
+  </div>
+
+  <div class="field <%= errors.client ? "has-error" : "" %>">
+    <label for="client">Client *</label>
+    <select id="client" name="client">
+      <option value="">— choose a client —</option>
+      <% clients.forEach((client) => { %>
+        <option value="<%= client._id %>" <%= String(client._id) === String(deal.client) ? "selected" : "" %>><%= client.company %></option>
+      <% }) %>
+    </select>
+    <% if (errors.client) { %><p class="error"><%= errors.client %></p><% } %>
+  </div>
+
+  <div class="form-row">
+    <div class="field <%= errors.amount ? "has-error" : "" %>">
+      <label for="amount">Amount *</label>
+      <input id="amount" name="amount" inputmode="decimal" value="<%= deal.amount ?? "" %>">
+      <% if (errors.amount) { %><p class="error"><%= errors.amount %></p><% } %>
+    </div>
+    <div class="field <%= errors.currency ? "has-error" : "" %>">
+      <label for="currency">Currency</label>
+      <select id="currency" name="currency">
+        <% currencies.forEach((item) => { %>
+          <option value="<%= item %>" <%= item === deal.currency ? "selected" : "" %>><%= item %></option>
+        <% }) %>
+      </select>
+      <% if (errors.currency) { %><p class="error"><%= errors.currency %></p><% } %>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="field <%= errors.stage ? "has-error" : "" %>">
+      <label for="stage">Stage</label>
+      <select id="stage" name="stage">
+        <% stages.forEach((item) => { %>
+          <option value="<%= item %>" <%= item === deal.stage ? "selected" : "" %>><%= item %></option>
+        <% }) %>
+      </select>
+      <% if (errors.stage) { %><p class="error"><%= errors.stage %></p><% } %>
+    </div>
+    <div class="field <%= errors.closeDate ? "has-error" : "" %>">
+      <label for="closeDate">Expected close date *</label>
+      <input id="closeDate" name="closeDate" type="date" value="<%= deal.closeDate %>">
+      <% if (errors.closeDate) { %><p class="error"><%= errors.closeDate %></p><% } %>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn" type="submit"><%= isEdit ? "Save changes" : "Create deal" %></button>
+    <a class="btn btn-outline" href="<%= isEdit ? `/deals/${deal._id}` : "/deals/board" %>">Cancel</a>
+  </div>
+</form>
+</div>
+
+<%- include("../../partials/footer") %>

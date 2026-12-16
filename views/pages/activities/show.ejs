@@ -2,7 +2,7 @@
 
 <p><a href="/activities">&larr; All activities</a></p>
 
-<% const overdue = !activity.done && activity.dueDate < new Date(); %>
+<% const overdue = !activity.done && isPast(activity.dueDate); %>
 <div class="page-head">
   <div>
     <h1><span class="badge"><%= activity.type %></span> <%= activity.done ? "Done" : (overdue ? "Overdue" : "Open") %></h1>

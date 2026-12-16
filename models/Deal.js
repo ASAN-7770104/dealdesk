@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 // Order matters: this is the order of the sales pipeline on the dashboard
 export const STAGES = ["lead", "negotiation", "proposal", "won", "lost"];
 export const CURRENCIES = ["KZT", "USD", "EUR"];
+const MAX_AMOUNT = 1_000_000_000_000; // protects the totals from typing mistakes
 
 const dealSchema = new mongoose.Schema(
   {
@@ -28,6 +29,7 @@ const dealSchema = new mongoose.Schema(
       type: Number,
       required: [true, "Amount is required"],
       min: [0, "Amount cannot be negative"],
+      max: [MAX_AMOUNT, "Amount is too large"],
     },
     currency: {
       type: String,

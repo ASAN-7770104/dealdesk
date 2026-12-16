@@ -1,0 +1,56 @@
+<%- include("../../partials/header") %>
+
+<div class="board-bar">
+  <h1 class="board-title">Sales pipeline</h1>
+  <%- include("../../partials/viewSwitch", { view: "board" }) %>
+  <div class="board-filter">
+    <input type="search" id="board-filter" placeholder="Filter cards" aria-label="Filter cards" autocomplete="off">
+  </div>
+</div>
+
+<% if (ratesError) { %>
+  <div class="alert alert-warning board-alert"><%= ratesError %></div>
+<% } %>
+
+<%# board.js reads data-stage, data-id and data-close from here %>
+<div class="board" id="board">
+  <% columns.forEach((column) => { %>
+    <section class="board-list" data-stage="<%= column.stage %>">
+      <div class="list-header">
+        <h2><span class="list-dot stage-<%= column.stage %>"></span><%= column.stage %></h2>
+        <span class="list-count"><%= column.count %></span>
+      </div>
+      <p class="list-total"><%= column.totalText %></p>
+
+      <div class="list-cards">
+        <% column.deals.forEach((deal) => { %>
+          <a class="board-card" draggable="true" href="/deals/<%= deal._id %>"
+             data-id="<%= deal._id %>" data-close="<%= deal.closeDate.getTime() %>">
+            <% if (deal.client) { %><span class="card-client"><%= deal.client.company %></span><% } %>
+            <span class="card-title"><%= deal.title %></span>
+            <span class="card-amount"><%= money(deal.amount) %> <%= deal.currency %></span>
+            <span class="card-badges">
+              <span class="pill <%= dueClass(deal.closeDate, deal.stage) %>" title="Expected close date">
+                <%- include("../../partials/icons/clock") %> <%= shortDate(deal.closeDate) %>
+              </span>
+              <% if (deal.openActivities > 0) { %>
+                <span class="pill" title="Open activities">
+                  <%- include("../../partials/icons/check") %> <%= deal.openActivities %>
+                </span>
+              <% } %>
+              <% if (deal.owner) { %>
+                <span class="avatar avatar-sm" title="<%= deal.owner.name %>"><%= initials(deal.owner.name) %></span>
+              <% } %>
+            </span>
+          </a>
+        <% }) %>
+      </div>
+
+      <a class="add-card" href="/deals/new?stage=<%= column.stage %>">+ Add a deal</a>
+    </section>
+  <% }) %>
+</div>
+<p class="board-hint">Drag a card to another column to change its stage.</p>
+
+<script src="/js/board.js" defer></script>
+<%- include("../../partials/footer") %>

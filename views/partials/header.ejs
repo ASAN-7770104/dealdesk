@@ -4,9 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= typeof title !== "undefined" ? title + " · DealDesk" : "DealDesk" %></title>
+  <%# If there is no internet, the page uses the system font %>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@500;600&family=Onest:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="/css/style.css">
 </head>
-<%# The board page uses the full window width and a coloured background %>
+<%# The board page uses the full window width %>
 <% const isWide = typeof wide !== "undefined" && wide; %>
 <body class="<%= isWide ? 'page-board' : '' %>">
   <%- include("nav") %>

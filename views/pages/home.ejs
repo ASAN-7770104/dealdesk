@@ -1,21 +1,85 @@
 <%- include("../partials/header") %>
 
 <h1>Dashboard</h1>
-<p class="muted">Hello, <%= currentUser.name %>. Your clients, deals and follow-ups at a glance.</p>
+<p class="muted">Hello, <%= currentUser.name %>. Here is your pipeline today.</p>
 
-<section class="stats">
-  <a class="stat" href="/clients">
-    <span class="stat-value"><%= clientCount %></span>
-    <span class="stat-label">Clients</span>
-  </a>
-  <a class="stat" href="/deals">
-    <span class="stat-value"><%= dealCount %></span>
-    <span class="stat-label">Deals</span>
-  </a>
-  <a class="stat" href="/activities?status=open">
-    <span class="stat-value"><%= openActivities %></span>
-    <span class="stat-label">Open activities</span>
-  </a>
-</section>
+<% if (ratesError) { %>
+  <div class="alert alert-warning"><%= ratesError %></div>
+<% } %>
 
+<div class="dash">
+  <section class="pipeline">
+    <div class="pipeline-head">
+      <span class="pipeline-sub">Open pipeline</span>
+      <% if (openKZT !== null) { %>
+        <%# dashboard.js counts up to data-count; without JavaScript the number is already here %>
+        <strong class="pipeline-sum"><span data-count="<%= Math.round(openKZT) %>"><%= money(openKZT) %></span> ₸</strong>
+        <span class="pipeline-sub"><%= openCount %> open deals, ≈ $<%= money(openUSD) %></span>
+      <% } else { %>
+        <strong class="pipeline-sum"><%= openCount %></strong>
+        <span class="pipeline-sub">open deals, sums per currency below</span>
+      <% } %>
+    </div>
+
+    <% stages.forEach((item) => { %>
+      <a class="pipeline-row" href="/deals?stage=<%= item.stage %>">
+        <span class="pipeline-name"><%= item.stage %></span>
+        <span class="pipeline-bar"><span class="bar-fill stage-<%= item.stage %>" style="width:<%= item.percent %>%"></span></span>
+        <span class="pipeline-total"><strong><%= item.totalText %></strong>
+          <span class="pipeline-sub small"><%= item.count %> <%= item.count === 1 ? "deal" : "deals" %></span></span>
+      </a>
+    <% }) %>
+
+    <% if (ratesUpdatedAt) { %>
+      <p class="pipeline-sub small pipeline-note">Converted to KZT with rates from open.er-api.com, updated <%= ratesUpdatedAt.toLocaleDateString("en-GB") %>.</p>
+    <% } %>
+  </section>
+
+  <section class="dash-side">
+    <a class="stat" href="/deals?stage=won">
+      <span class="stat-label">Won</span>
+      <span class="stat-value"><%= won.totalText %></span>
+      <span class="muted small"><%= winRate === null ? "No closed deals yet" : `${winRate}% of closed deals` %></span>
+    </a>
+    <a class="stat" href="/activities?status=<%= overdueActivities > 0 ? 'overdue' : 'open' %>">
+      <span class="stat-label">Open activities</span>
+      <span class="stat-value"><%= openActivities %></span>
+      <span class="small <%= overdueActivities > 0 ? 'text-danger' : 'muted' %>"><%= overdueActivities %> overdue</span>
+    </a>
+    <a class="stat" href="/clients">
+      <span class="stat-label">Clients</span>
+      <span class="stat-value"><%= clientCount %></span>
+    </a>
+  </section>
+</div>
+
+<div class="grid-2">
+  <section>
+    <h2>Next activities</h2>
+    <% if (nextActivities.length === 0) { %>
+      <div class="card empty-small"><p>Nothing planned. <a href="/activities/new">Add an activity</a></p></div>
+    <% } else { %>
+      <%- include("../partials/activityList", { activities: nextActivities, returnTo, showDeal: true }) %>
+    <% } %>
+  </section>
+  <section>
+    <h2>Deals closing soon</h2>
+    <% if (closingSoon.length === 0) { %>
+      <div class="card empty-small"><p>No open deals. <a href="/deals/new">Add a deal</a></p></div>
+    <% } else { %>
+      <div class="deal-list">
+        <% closingSoon.forEach((deal) => { %>
+          <a class="deal-row" href="/deals/<%= deal._id %>">
+            <span class="deal-row-main"><strong><%= deal.title %></strong>
+              <span class="muted small"><%= deal.client ? deal.client.company : "—" %>, <%= money(deal.amount) %> <%= deal.currency %></span></span>
+            <span class="pill <%= dueClass(deal.closeDate, deal.stage) %>"><%- include("../partials/icons/clock") %> <%= shortDate(deal.closeDate) %></span>
+            <span class="badge stage-<%= deal.stage %>"><%= deal.stage %></span>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+</div>
+
+<script src="/js/dashboard.js" defer></script>
 <%- include("../partials/footer") %>

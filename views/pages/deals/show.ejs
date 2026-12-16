@@ -1,0 +1,63 @@
+<%- include("../../partials/header") %>
+
+<p><a href="/deals/board">&larr; Back to board</a></p>
+
+<div class="page-head">
+  <div>
+    <h1><%= deal.title %></h1>
+    <%# The same action as drag and drop, but it also works with a keyboard and on a phone %>
+    <form class="move-form" method="POST" action="/deals/<%= deal._id %>/stage?_method=PATCH">
+      <span class="badge stage-<%= deal.stage %>"><%= deal.stage %></span>
+      <label for="stage">Move to</label>
+      <select id="stage" name="stage">
+        <% stages.forEach((item) => { %>
+          <option value="<%= item %>" <%= item === deal.stage ? "selected" : "" %>><%= item %></option>
+        <% }) %>
+      </select>
+      <button class="btn btn-outline" type="submit">Move</button>
+    </form>
+  </div>
+  <div class="actions">
+    <a class="btn btn-outline" href="/deals/<%= deal._id %>/edit">Edit</a>
+    <form method="POST" action="/deals/<%= deal._id %>?_method=DELETE"
+          data-confirm="Delete “<%= deal.title %>”? All activities of this deal will be deleted too.">
+      <button class="btn btn-danger" type="submit">Delete</button>
+    </form>
+  </div>
+</div>
+
+<section class="card">
+  <dl class="details">
+    <dt>Amount</dt>
+    <dd>
+      <strong class="deal-amount"><%= money(deal.amount) %> <%= deal.currency %></strong>
+      <% converted.forEach((item) => { %>
+        <span class="muted">≈ <%= money(item.amount) %> <%= item.currency %></span>
+      <% }) %>
+      <% if (ratesError) { %><div class="muted small"><%= ratesError %></div><% } %>
+    </dd>
+    <dt>Client</dt>
+    <dd>
+      <% if (deal.client) { %>
+        <a href="/clients/<%= deal.client._id %>"><%= deal.client.company %></a>
+        <span class="muted"><%= deal.client.contactName %>, <%= deal.client.email %></span>
+      <% } else { %>—<% } %>
+    </dd>
+    <dt>Expected close</dt><dd><%= deal.closeDate.toLocaleDateString("en-GB") %></dd>
+    <dt>Owner</dt><dd><%= deal.owner ? deal.owner.name : "—" %></dd>
+    <dt>Created</dt><dd><%= deal.createdAt.toLocaleDateString("en-GB") %></dd>
+  </dl>
+</section>
+
+<div class="page-head section-head">
+  <h2>Activities (<%= activities.length %>)</h2>
+  <a class="btn btn-outline" href="/activities/new?deal=<%= deal._id %>&returnTo=/deals/<%= deal._id %>">+ Add activity</a>
+</div>
+
+<% if (activities.length === 0) { %>
+  <div class="card empty-small"><p>No activities yet. Plan a call or a meeting to move this deal forward.</p></div>
+<% } else { %>
+  <%- include("../../partials/activityList", { activities, returnTo, showDeal: false }) %>
+<% } %>
+
+<%- include("../../partials/footer") %>

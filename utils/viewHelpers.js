@@ -1,3 +1,6 @@
+import { startOfToday, isPast } from "./dates.js";
+export { isPast }; // views use it to mark overdue activities
+
 // Small formatting helpers for the EJS views (registered in app.locals,
 // so every template can call them). They only format data, no business logic.
 
@@ -23,9 +26,8 @@ export function initials(name = "") {
 export function dueClass(closeDate, stage) {
   if (stage === "won") return "due-done";
   if (stage === "lost") return "due-muted";
-  const msLeft = new Date(closeDate).getTime() - Date.now();
-  if (msLeft < 0) return "due-overdue";
-  if (msLeft < THREE_DAYS_MS) return "due-soon";
+  if (isPast(closeDate)) return "due-overdue";
+  if (new Date(closeDate) - startOfToday() <= THREE_DAYS_MS) return "due-soon";
   return "";
 }
 

@@ -1,0 +1,5 @@
+<%# Expects: view ("board" or "table") %>
+<nav class="view-switch" aria-label="View">
+  <a href="/deals/board" class="<%= view === 'board' ? 'active' : '' %>"><%- include("icons/board") %> Board</a>
+  <a href="/deals" class="<%= view === 'table' ? 'active' : '' %>"><%- include("icons/table") %> Table</a>
+</nav>

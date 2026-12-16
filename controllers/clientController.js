@@ -95,7 +95,6 @@ export async function listClients(req, res) {
     sortKey,
     sortOptions: SORT_OPTIONS,
     industries: INDUSTRIES,
-    deleted: req.query.deleted === "1",
   });
 }
 
@@ -109,6 +108,7 @@ export async function createClient(req, res) {
   const data = pickClientData(req.body);
   try {
     const client = await Client.create(data);
+    req.flash("success", "Client created");
     res.redirect(`/clients/${client._id}`);
   } catch (err) {
     const errors = getFormErrors(err);
@@ -176,6 +176,7 @@ export async function updateClient(req, res) {
       runValidators: true,
     });
     if (!client) throw notFoundError("Client");
+    req.flash("success", "Changes saved");
     res.redirect(`/clients/${client._id}`);
   } catch (err) {
     const errors = getFormErrors(err);
@@ -196,5 +197,6 @@ export async function deleteClient(req, res) {
   await Deal.deleteMany({ client: client._id });
   await client.deleteOne();
 
-  res.redirect("/clients?deleted=1");
+  req.flash("success", "Client deleted");
+  res.redirect("/clients");
 }

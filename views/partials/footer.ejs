@@ -2,6 +2,24 @@
   <footer class="footer">
     <div class="container">DealDesk · Web Development II group project · <%= new Date().getFullYear() %></div>
   </footer>
+
+  <%# One dialog for every delete button, see public/js/confirm.js %>
+  <dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-text">
+    <form method="dialog">
+      <p id="confirm-text"></p>
+      <div class="form-actions">
+        <button class="btn btn-outline" value="no" autofocus>Cancel</button>
+        <button class="btn btn-danger" value="yes">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite">
+    <% if (flash) { %><div class="toast toast-<%= flash.type %>"><%= flash.message %></div><% } %>
+  </div>
+
   <script src="/js/confirm.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/activities.js"></script>
 </body>
 </html>

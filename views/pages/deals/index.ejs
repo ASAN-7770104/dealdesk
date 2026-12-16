@@ -1,0 +1,78 @@
+<%- include("../../partials/header") %>
+
+<div class="page-head">
+  <div>
+    <h1>Deals</h1>
+    <p class="muted"><%= total %> <%= total === 1 ? "deal" : "deals" %> found</p>
+  </div>
+  <div class="actions">
+    <%- include("../../partials/viewSwitch", { view: "table" }) %>
+    <a class="btn" href="/deals/new">+ New deal</a>
+  </div>
+</div>
+
+<form class="toolbar" method="GET" action="/deals">
+  <input type="search" name="q" value="<%= q %>" placeholder="Search by deal or company" aria-label="Search deals">
+  <select name="stage" aria-label="Stage">
+    <option value="">All stages</option>
+    <% stages.forEach((item) => { %>
+      <option value="<%= item %>" <%= item === stage ? "selected" : "" %>><%= item %></option>
+    <% }) %>
+  </select>
+  <select name="currency" aria-label="Currency">
+    <option value="">All currencies</option>
+    <% currencies.forEach((item) => { %>
+      <option value="<%= item %>" <%= item === currency ? "selected" : "" %>><%= item %></option>
+    <% }) %>
+  </select>
+  <select name="sort" aria-label="Sort">
+    <% Object.entries(sortOptions).forEach(([key, option]) => { %>
+      <option value="<%= key %>" <%= key === sortKey ? "selected" : "" %>><%= option.label %></option>
+    <% }) %>
+  </select>
+  <button class="btn" type="submit">Apply</button>
+  <% if (q || stage || currency) { %>
+    <a class="btn btn-outline" href="/deals">Reset</a>
+  <% } %>
+</form>
+
+<% if (deals.length === 0) { %>
+  <div class="card empty-small">
+    <% if (q || stage || currency) { %>
+      <p>No deals match your filters.</p>
+      <a class="btn btn-outline" href="/deals">Show all deals</a>
+    <% } else { %>
+      <p>There are no deals yet.</p>
+      <a class="btn" href="/deals/new">Add the first deal</a>
+    <% } %>
+  </div>
+<% } else { %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Deal</th><th>Client</th><th>Stage</th><th class="num">Amount</th><th>Close date</th><th>Owner</th></tr>
+      </thead>
+      <tbody>
+        <% deals.forEach((deal) => { %>
+          <tr>
+            <td><a href="/deals/<%= deal._id %>"><strong><%= deal.title %></strong></a></td>
+            <td><%= deal.client ? deal.client.company : "—" %></td>
+            <td><span class="badge stage-<%= deal.stage %>"><%= deal.stage %></span></td>
+            <td class="num">
+              <%= money(deal.amount) %> <%= deal.currency %>
+              <% if (deal.currency !== "KZT" && deal.amountKZT !== null) { %>
+                <div class="muted small">≈ <%= money(deal.amountKZT) %> ₸</div>
+              <% } %>
+            </td>
+            <td><%= deal.closeDate.toLocaleDateString("en-GB") %></td>
+            <td><%= deal.owner ? deal.owner.name : "—" %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<%- include("../../partials/pagination") %>
+
+<%- include("../../partials/footer") %>

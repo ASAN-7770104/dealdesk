@@ -8,10 +8,6 @@
   <a class="btn" href="/clients/new">+ New client</a>
 </div>
 
-<% if (deleted) { %>
-  <div class="alert alert-success">Client deleted.</div>
-<% } %>
-
 <form class="toolbar" method="GET" action="/clients">
   <input type="search" name="q" value="<%= q %>" placeholder="Search by company, contact or email">
   <select name="industry">

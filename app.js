@@ -10,6 +10,9 @@ import authRoutes from "./routes/authRoutes.js";
 import indexRoutes from "./routes/index.js";
 import clientRoutes from "./routes/clientRoutes.js";
 import activityRoutes from "./routes/activityRoutes.js";
+import dealRoutes from "./routes/dealRoutes.js";
+import apiRoutes from "./routes/apiRoutes.js";
+import { flash } from "./middleware/flash.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
 import * as viewHelpers from "./utils/viewHelpers.js";
 
@@ -28,7 +31,16 @@ app.set("view engine", "ejs");
 Object.assign(app.locals, viewHelpers);
 
 app.use(express.static("public"));
+// Values every view needs. They are set first, because the error page also uses them
+// and an error can happen before the session and the user are loaded.
+app.use((req, res, next) => {
+  res.locals.currentPath = req.path; // used to highlight the nav link
+  res.locals.currentUser = null;
+  res.locals.flash = null;
+  next();
+});
 app.use(bodyParser.urlencoded({ extended: true }));
+app.use(bodyParser.json()); // for the board and /api
 // In Express 5 req.body is undefined when a request has no form fields
 // (for example a delete button with no inputs). An empty object is safer to read.
 app.use((req, res, next) => {
@@ -57,11 +69,7 @@ app.use(
   })
 );
 
-// Values every view can use (current path is used to highlight the nav link)
-app.use((req, res, next) => {
-  res.locals.currentPath = req.path;
-  next();
-});
+app.use(flash);
 app.use(loadUser);
 
 // Public pages: login, register, logout
@@ -72,7 +80,8 @@ app.use(requireLogin);
 app.use("/", indexRoutes);
 app.use("/clients", clientRoutes);
 app.use("/activities", activityRoutes);
-// TODO (Student 2): app.use("/deals", dealRoutes);
+app.use("/deals", dealRoutes);
+app.use("/api", apiRoutes);
 
 // These two must stay last: 404 for unknown routes, then the central error handler
 app.use(notFound);

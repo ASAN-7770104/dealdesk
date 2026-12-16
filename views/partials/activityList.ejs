@@ -5,15 +5,15 @@
   The deal page can use it like this:
     include("../../partials/activityList", { activities, returnTo: `/deals/${deal._id}`, showDeal: false })
 %>
-<% const now = new Date(); %>
 <ul class="activity-list">
   <% activities.forEach((activity) => { %>
-    <% const overdue = !activity.done && activity.dueDate < now; %>
-    <li class="activity <%= activity.done ? 'is-done' : '' %> <%= overdue ? 'is-overdue' : '' %>">
+    <% const overdue = !activity.done && isPast(activity.dueDate); %>
+    <li class="activity <%= activity.done ? 'is-done' : '' %> <%= overdue ? 'is-overdue' : '' %>"
+        data-past="<%= isPast(activity.dueDate) %>">
       <form method="POST" action="/activities/<%= activity._id %>/toggle?_method=PATCH" class="activity-check">
         <input type="hidden" name="returnTo" value="<%= returnTo %>">
         <button type="submit" class="check" title="<%= activity.done ? 'Mark as open' : 'Mark as done' %>"
-                aria-label="<%= activity.done ? 'Mark as open' : 'Mark as done' %>"><%= activity.done ? "✓" : "" %></button>
+                aria-label="<%= activity.done ? 'Mark as open' : 'Mark as done' %>"></button>
       </form>
 
       <div class="activity-body">
@@ -22,8 +22,8 @@
           <%= activity.note || "(no note)" %>
         </a>
         <div class="activity-meta">
-          <span class="<%= overdue ? 'text-danger' : '' %>">
-            Due <%= activity.dueDate.toLocaleDateString("en-GB") %><%= overdue ? " · overdue" : "" %>
+          <span class="activity-due">
+            Due <%= activity.dueDate.toLocaleDateString("en-GB") %><span class="overdue-word">, overdue</span>
           </span>
           <% if (showDeal && activity.deal) { %>
             · <a href="/deals/<%= activity.deal._id %>"><%= activity.deal.title %></a>

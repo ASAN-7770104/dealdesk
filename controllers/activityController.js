@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
 import Activity, { ACTIVITY_TYPES } from "../models/Activity.js";
 import Deal from "../models/Deal.js";
+import { startOfToday } from "../utils/dates.js";
+import { wantsJson } from "../utils/wantsJson.js";
 import { safeReturnTo } from "../utils/safeRedirect.js";
 import { escapeRegex, toDateInput, getValidationErrors, notFoundError } from "../utils/forms.js";
 
@@ -90,7 +92,7 @@ export async function listActivities(req, res) {
   if (status === "done") filter.done = true;
   if (status === "overdue") {
     filter.done = false;
-    filter.dueDate = { $lt: new Date() };
+    filter.dueDate = { $lt: startOfToday() };
   }
 
   const [activities, total] = await Promise.all([
@@ -121,7 +123,6 @@ export async function listActivities(req, res) {
     statusOptions: STATUS_OPTIONS,
     sortOptions: SORT_OPTIONS,
     returnTo: req.originalUrl,
-    message: req.query.deleted === "1" ? "Activity deleted." : "",
   });
 }
 
@@ -145,6 +146,7 @@ export async function createActivity(req, res) {
   }
 
   await Activity.create(data);
+  req.flash("success", "Activity created");
   res.redirect(returnTo);
 }
 
@@ -190,6 +192,7 @@ export async function updateActivity(req, res) {
     runValidators: true,
   });
   if (!activity) throw notFoundError("Activity");
+  req.flash("success", "Changes saved");
   res.redirect(returnTo);
 }
 
@@ -199,6 +202,8 @@ export async function toggleActivity(req, res) {
   if (!activity) throw notFoundError("Activity");
   activity.done = !activity.done;
   await activity.save();
+  // activities.js updates the item in place, without reloading the page
+  if (wantsJson(req)) return res.json({ done: activity.done });
   res.redirect(safeReturnTo(req.body.returnTo, "/activities"));
 }
 
@@ -206,5 +211,6 @@ export async function toggleActivity(req, res) {
 export async function deleteActivity(req, res) {
   const activity = await Activity.findByIdAndDelete(req.params.id);
   if (!activity) throw notFoundError("Activity");
-  res.redirect(safeReturnTo(req.body.returnTo, "/activities?deleted=1"));
+  req.flash("success", "Activity deleted");
+  res.redirect(safeReturnTo(req.body.returnTo, "/activities"));
 }
