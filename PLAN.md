@@ -1,7 +1,7 @@
 # DealDesk — Project Plan (Week 15)
 
 **Team:** Alim Aitmagambetov, _Student 2_
-**Repository:** _link to the shared GitHub repo (add the instructor as a collaborator)_
+**Repository:** https://github.com/tartib-apps/dealdesk
 
 ## Description
 
@@ -58,7 +58,7 @@ erDiagram
         String title "required, 3-120 chars"
         ObjectId client "ref Client, required"
         ObjectId owner "ref User"
-        Number amount "required, min 0"
+        Number amount "required, min 0, max 10^12"
         String currency "enum: KZT, USD, EUR"
         String stage "enum: lead, negotiation, proposal, won, lost"
         Date closeDate "required"

@@ -122,15 +122,51 @@ Entries marked **AI error** describe output that was wrong, insecure or poor and
 
 ## Student 2
 
-_Add your own entries here (at least the ones for your part of the work). Use the same template._
+Tool used: **Claude Code** (model Claude Opus 5.5). It read the repository and the requirements,
+wrote the code and tested it on a local MongoDB. The prompts are real, quoted in Russian with a
+translation. All of this work was done on 16 December.
 
-<!--
-### Entry N — YYYY-MM-DD — Name
-- Tool:
-- Goal:
-- Prompt: "..."
-- Output used: (file, commit)
-- Problems found:
-- Changes made:
-- What I learned:
--->
+### Entry 14 — 2026-12-16 — Student 2
+- Tool: Claude Code
+- Goal: find out what is missing before the submission
+- Prompt: the repository link + "просмотри", then the requirements PDF + "просмотри что можно придумать и как лучше доработать или и так 100 баллов?" (look through it; what can be improved, or is it already 100 points?)
+- Output used: a list of gaps: no deal pages (links led to 404), a dashboard with only three counters, an unfinished README
+- How it was checked: file list and Git history compared with every point of the PDF
+
+### Entry 15 — 2026-12-16 — Student 2 — **AI error**
+- Tool: Claude Code
+- Goal: deal CRUD, board with drag and drop, dashboard, JSON API
+- Prompt: "Предложи уже полностью готовый вариант" (make a completely finished version)
+- Output used: `controllers/dealController.js`, `controllers/apiController.js`, `services/dealService.js`, `services/pipelineService.js`, `views/pages/deals/*`, `public/js/board.js`
+- How it was checked: 61 automatic requests against the running app: create, edit, move, delete, six errors in one form, wrong ids, unknown sort keys, broken JSON, guest and manager rights
+- Problem found: in a real mouse test a card dropped near the bottom of a short column was not moved, because columns were only as tall as their cards
+- Changes made: all columns have the same height (`align-items: stretch`); the same drop then worked and was saved
+
+### Entry 16 — 2026-12-16 — Student 2 — **AI error (security)**
+- Tool: Claude Code
+- Goal: review of the code written earlier with AI
+- Problem found: `safeReturnTo()` blocked `//evil.com` but not `/\evil.com`, which browsers read the same way. The old version answered a login with `Location: /\evil.com`.
+- Changes made: the address is parsed with `new URL()` and its origin is compared with our own
+- How it was checked: the same login request on the old and the new version; the new one redirects to `/`
+
+### Entry 17 — 2026-12-16 — Student 2 — **AI error**
+- Tool: Claude Code
+- Goal: error page for a broken request
+- Problem found: an error that happened before the session was loaded (for example a form larger than 100 KB) crashed the error page itself: `currentUser is not defined`, and the user saw a technical stack trace
+- Changes made: the values every view needs are set in the first middleware in `app.js`; broken requests get their own message
+- How it was checked: a 150 KB form on the old version showed the stack trace, a 200 KB form on the new one shows our error page with status 413
+
+### Entry 18 — 2026-12-16 — Student 2 — **AI error**
+- Tool: Claude Code
+- Goal: correct "overdue" mark
+- Problem found: a date from the form is saved as midnight, and the old code compared it with the current time, so an activity due today was already overdue
+- Changes made: `utils/dates.js` compares with the start of today; used in the filter, the lists and the dashboard
+- How it was checked: an activity with today's date is shown as open
+
+### Entry 19 — 2026-12-16 — Student 2
+- Tool: Claude Code
+- Goal: new visual style and smooth transitions
+- Prompt: "Что можно улучшить по дизайну и сделать так чтобы было плавно" (what can be improved in the design, make it smooth), then a link to a site of my own project as a style reference
+- Output used: `public/css/style.css`, `public/js/ui.js`, `public/js/confirm.js`, `public/js/activities.js`, `public/js/dashboard.js`
+- How it was checked: screenshots on a computer and at 375 px width; no page scrolls sideways; animations are off when the system asks for reduced motion
+- Changes made: the thick scrollbars inside board columns were replaced with thin ones

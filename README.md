@@ -48,20 +48,54 @@ config/db.js        MongoDB connection
 models/             Client, Deal, Activity (Mongoose schemas)
 controllers/        request handling
 routes/             Express routers
-middleware/         404 and central error handler
+services/           logic shared by controllers: deals, pipeline totals, exchange rates
+middleware/         login and roles, one-time messages, 404 and central error handler
+utils/              small helpers: forms, dates, safe redirects
 views/partials/     header, nav, footer
 views/pages/        pages
 public/css/         styles
+public/js/          board drag and drop, delete dialog, messages
 seed.js             sample data
 ```
 
 ## Features
 
-_TODO: fill in when done._
+- **Clients:** create, view, edit and delete; search by company, contact or email; filter by industry; sort; 10 per page
+- **Deals:** create, view, edit and delete; search by title or company; filter by stage and currency; sort by close date, amount or title; 10 per page
+- **Board:** deals as cards in five stages; drag a card to change its stage, or use the "Move to" form on the deal page (phone and keyboard)
+- **Activities:** calls, meetings, emails and tasks linked to a deal; mark as done without a page reload; overdue ones are highlighted
+- **Dashboard:** total of every stage in KZT, share of won deals, next activities and deals closing soon
+- **Validation:** rules in the Mongoose schemas, messages next to the fields, typed values are kept
+- **Errors:** custom 404 and 403 pages, one central error handler, a question before every delete
+
+Bonus:
+
+- **Login with roles:** bcrypt, sessions in MongoDB, only an admin can delete clients
+- **Public API through Axios:** exchange rates from open.er-api.com; the pages also work when it is unavailable
+- **JSON API** for deals (log in first; errors are also JSON):
+
+| Method | Address | Action |
+|--------|---------|--------|
+| GET | `/api/deals?q=&stage=&currency=&sort=&page=` | list |
+| GET | `/api/deals/:id` | one deal |
+| POST | `/api/deals` | create |
+| PUT | `/api/deals/:id` | update |
+| DELETE | `/api/deals/:id` | delete with its activities |
+
+## Database diagram
+
+Source: `dealdesk-db.drawio`
+
+![Database diagram](docs/database-diagram.png)
 
 ## Work split
 
-See `PLAN.md`.
+| Alim Aitmagambetov | _Student 2_ |
+|---|---|
+| `Client` and `Activity`: models, controllers, routes, views | `Deal`: controller, routes, views, board with drag and drop |
+| Login, registration and roles | Dashboard with pipeline totals |
+| Exchange rates with Axios | JSON API `/api/deals` |
+| Project skeleton, `Deal` and `User` models, seed data, error handler | Visual design, messages, delete dialog |
 
 ## Screenshots
 
@@ -84,4 +118,12 @@ Taken on seed data (`node seed.js`), logged in as the admin test user.
 
 ## AI declaration
 
-_TODO: written and signed by both members at the end of the project (see AI_LOG.md)._
+_Draft. Each member checks their part, corrects it and signs._
+
+- **Tools:** Claude Code (Claude Opus 5.5), used by both members.
+- **Share of AI output:** Student 2's part (deals, board, dashboard, JSON API, design) was written by Claude Code
+  from Student 2's requests. Alim's part: _Alim fills this in_.
+- **Written mainly by hand:** _each member fills this in_.
+- **Understanding:** _each member confirms that they understand all the code, only after it is true_.
+
+Signed: _Alim Aitmagambetov, date_ · _Student 2, date_
