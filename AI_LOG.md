@@ -170,3 +170,12 @@ translation. All of this work was done on 16 December.
 - Output used: `public/css/style.css`, `public/js/ui.js`, `public/js/confirm.js`, `public/js/activities.js`, `public/js/dashboard.js`
 - How it was checked: screenshots on a computer and at 375 px width; no page scrolls sideways; animations are off when the system asks for reduced motion
 - Changes made: the thick scrollbars inside board columns were replaced with thin ones
+
+### Entry 20 — 2026-12-16 — Student 2 — **AI error (poor output)**
+- Tool: Claude Code
+- Goal: logo
+- Prompt: "Пусть это будет лого" (let this be the logo) with an advertising picture of a hand holding a phone handset
+- Output used: `public/img/logo.svg`, `public/img/logo-small.svg`
+- Problem found: the picture belongs to another company, so it could not be used. The first drawing made instead looked like a bean, not like a phone.
+- Changes made: an own vector drawing of the same idea; the handset got two clear cups, a white outline and a full fist; a version without dots is used for small sizes
+- How it was checked: rendered at 420, 200, 34 and 16 pixels

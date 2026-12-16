@@ -81,12 +81,8 @@ h2 { margin: 34px 0 12px; font-size: 20px; font-weight: 600; letter-spacing: -0.
   background: var(--surface); border-radius: 30px; box-shadow: 0 12px 20px #120f1a14;
 }
 .logo { display: flex; align-items: center; gap: 9px; color: var(--ink); font-family: var(--font-title); font-weight: 600; font-size: 19px; letter-spacing: -0.03em; text-decoration: none; }
-/* Three bars of different height: a small pipeline */
-.logo-mark {
-  width: 26px; height: 26px; border-radius: 9px; background: var(--deep);
-  background-image: linear-gradient(#b28af6, #b28af6), linear-gradient(#f5b83d, #f5b83d), linear-gradient(#35c07a, #35c07a);
-  background-size: 4px 13px, 4px 9px, 4px 6px; background-position: 5px 6px, 11px 6px, 17px 6px; background-repeat: no-repeat;
-}
+.logo img { border-radius: 10px; transition: transform 300ms var(--ease); }
+.logo:hover img { transform: rotate(-6deg); }
 .nav { display: flex; gap: 2px; padding: 4px; border-radius: var(--r-pill); background: var(--lilac); }
 .nav a { padding: 6px 15px; border-radius: var(--r-pill); color: var(--ink); text-decoration: none; font-weight: 500; transition: background-color var(--fast); }
 .nav a:hover { background: #ffffff80; }
@@ -282,6 +278,7 @@ a.stat:hover { box-shadow: var(--lift); transform: translateY(-3px); }
 
 /* ---------- Log in and register ---------- */
 .auth { max-width: 420px; margin: 32px auto; text-align: center; }
+.auth-logo { display: block; margin: 0 auto 18px; animation: appear 400ms var(--ease); }
 .auth .form { text-align: left; margin: 20px 0; }
 
 .footer { color: var(--muted); font-size: 13px; padding: 16px 0; text-align: center; }
